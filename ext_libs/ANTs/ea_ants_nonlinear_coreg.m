@@ -1,5 +1,10 @@
 function transforms = ea_ants_nonlinear_coreg(varargin)
 % Wrapper for ANTs 3-stage nonlinear coregistration
+%
+% Optional 8th input 'synonly' (default false): run only the SyN stage,
+% without Rigid/Affine stages and without the center-of-mass
+% initialization. Meant for images that are already linearly aligned
+% (e.g. after SPM coregistration in the hybrid method).
 
 fixedimage = varargin{1};
 movingimage = varargin{2};
@@ -23,6 +28,12 @@ if nargin >= 6 && ~isempty(varargin{4})
     movingmask = ea_path_helper(varargin{6});
 else
     movingmask = 'NULL';
+end
+
+if nargin >= 8 && ~isempty(varargin{8})
+    synonly = logical(varargin{8});
+else
+    synonly = false;
 end
 
 % Overwrite the default setting from GUI
@@ -79,6 +90,12 @@ synstage = [' --transform SyN[', apref.syn.gradientstep, ']', ...
     ' --smoothing-sigmas ', apref.syn.smoothingsigmas, ...
     ' --masks [', fixedmask, ',', movingmask, ']'];
 
+if synonly
+    % Images are already linearly aligned: skip Rigid/Affine stages.
+    rigidstage = '';
+    affinestage = '';
+end
+
 ea_libs_helper;
 if normsettings.ants_numcores
     setenv('ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS',normsettings.ants_numcores) % no num2str needed since stored as string.
@@ -87,7 +104,11 @@ end
 cfg.ANTS = ANTS;
 cfg.histogrammatching = '0';
 cfg.winsorize = '0.005,0.995';
-cfg.initializationFeature = '1';  % 0 for geometric center, 1 for image intensities, 2 for origin of the image
+if synonly
+    cfg.initializationFeature = 'none'; % Start from identity, keep the prior linear alignment
+else
+    cfg.initializationFeature = '1';  % 0 for geometric center, 1 for image intensities, 2 for origin of the image
+end
 cfg.fixed = fixedimage;
 cfg.moving = movingimage;
 cfg.outputbase = outputbase;

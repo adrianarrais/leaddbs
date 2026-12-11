@@ -39,6 +39,11 @@ if strcmp(options.coregmr.method, 'ANTs Nonlinear Coregistration')
     warndlg(sprintf('ANTs nonlinear coregistration only supports pre-op to pre-op!\nFalling back to ANTs linear coregistration for post-op to pre-op now.'))
     warning('on', 'backtrace');
     options.coregmr.method = 'ANTs';
+elseif strcmp(options.coregmr.method, 'Hybrid SPM & ANTs Nonlinear Coregistration')
+    warning('off', 'backtrace');
+    warndlg(sprintf('Hybrid SPM & ANTs nonlinear coregistration only supports pre-op to pre-op!\nFalling back to Hybrid SPM & ANTs (linear) coregistration for post-op to pre-op now.'))
+    warning('on', 'backtrace');
+    options.coregmr.method = 'Hybrid SPM & ANTs';
 end
 
 % Do coregistration

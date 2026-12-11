@@ -58,6 +58,23 @@ switch lower(options.coregmr.method)
         affinefile = ea_ants_linear(fixed,...
             ofile,...
             ofile,writeoutmat,otherfiles);
+    case lower({'Hybrid SPM & ANTs Nonlinear Coregistration', 'HybridSPMANTsNonLinear'})
+        % Linear alignment with SPM, then only the SyN stage of the ANTs
+        % nonlinear coregistration (no Rigid/Affine stages).
+        % Copy moving image to out image first, since SPM will change
+        % the header of the moving image.
+        copyfile(moving, ofile);
+        ea_spm_coreg(options,ofile,fixed,'nmi',0,otherfiles,0)
+        transforms = ea_ants_nonlinear_coreg(fixed, ofile, ofile, ...
+            options.prefs.machine.normsettings, 'NULL', 'NULL', 'ea_antspreset_ants_wiki', true);
+
+        % Apply the same SyN transform to the SPM-aligned 'otherfiles'
+        % before the transform files are deleted.
+        for ofi = 1:length(otherfiles)
+            ea_ants_apply_transforms(options, otherfiles{ofi}, otherfiles{ofi}, 0, fixed, transforms{1}, 'Linear');
+        end
+
+        ea_delete(transforms);
     case lower({'Hybrid SPM & BRAINSFIT', 'HybridSPMBRAINSFIT'})
         % Copy moving image to out image first, since SPM will change
         % the header of the moving image.

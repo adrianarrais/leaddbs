@@ -13,7 +13,7 @@ names = {'ANTs (Avants 2008)'
 
 prefs = ea_prefs;
 if prefs.env.dev
-    names = [names; 'ANTs Nonlinear Coregistration'];
+    names = [names; 'ANTs Nonlinear Coregistration'; 'Hybrid SPM & ANTs Nonlinear Coregistration'];
 end
 
 % Set names to popupmenu

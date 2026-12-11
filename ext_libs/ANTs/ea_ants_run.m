@@ -70,7 +70,12 @@ else
         % 0 for geometric center, 1 for image intensities, 2 for origin of the image
         initializationFeature = '0';
     end
-    initreg = [' --initial-moving-transform [', fixedinit, ',', movinginit, ',', initializationFeature, ']'];
+    if strcmpi(initializationFeature, 'none')
+        % No initial transform: start from identity (images already aligned)
+        initreg = '';
+    else
+        initreg = [' --initial-moving-transform [', fixedinit, ',', movinginit, ',', initializationFeature, ']'];
+    end
 end
 
 if isfield(cfg, 'histogrammatching') && ~isempty(cfg.histogrammatching)
